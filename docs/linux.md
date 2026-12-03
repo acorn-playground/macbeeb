@@ -201,7 +201,9 @@ the installer does) to play.
   without a protocol GTK doesn't expose, so a captured mouse (for an AMX
   mouse or a joystick on the mouse) follows the pointer over the picture
   rather than being held at its centre. Alt+M captures and releases it
-  (Control-Command-M on the Mac), and so does Alt+Escape.
+  (Control-Command-M on the Mac), and so does Alt+Escape. Machine ▸ Mouse ▸
+  Follow the Pointer (or Preferences ▸ Mouse) doesn't capture it at all,
+  as on the Mac.
 - **Developer tools.** The Mac's network self-test and its documentation
   capture (which draw the guides' pictures) are Mac-only; on Linux their
   flags are ignored, and Linux has its own self-tests (above).

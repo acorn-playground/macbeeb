@@ -230,6 +230,7 @@ final class MachineWindow {
                 App.noteActive()
             } else {
                 self.emulator.setMouseCaptured(false)
+                self.emulator.stopFollowing()
                 self.emulator.releaseAll()
             }
         }
@@ -407,7 +408,12 @@ final class MachineWindow {
             KeyboardSettings.shared.editingDisc = machine.bootDiscPath
             PreferencesWindow.show(page: .keyboard)
         }
-        command("capture-mouse", enabled: { machine.model != .masterCompact }) { machine.toggleMouseCapture() }
+        command("capture-mouse", enabled: { machine.model != .masterCompact && MouseSettings.shared.mode == .capture }) {
+            machine.toggleMouseCapture()
+        }
+        choice("mouse-mode", value: { MouseSettings.shared.mode.rawValue }) { value in
+            if let mode = MouseSettings.Mode(rawValue: value) { MouseSettings.shared.mode = mode }
+        }
         command("rewind") { machine.rewind(seconds: 5) }
         choice("rewind-by", value: { "" }) { seconds in machine.rewind(seconds: Double(seconds) ?? 5) }
         command("timeline") { machine.showingTimeline = true }
@@ -724,6 +730,11 @@ final class MachineWindow {
                     MenuSection {
                         MenuItem("Disc Drive Sounds", "win.drive-sounds")
                         MenuItem("Controls for This Disc…", "win.disc-controls")
+                        Submenu("Mouse") {
+                            for mode in MouseSettings.Mode.allCases {
+                                MenuItem(mode.name, "win.mouse-mode", target: mode.rawValue)
+                            }
+                        }
                         MenuItem("Capture or Release Mouse", "win.capture-mouse", accel: "<Alt>m")
                     }
                     MenuSection {

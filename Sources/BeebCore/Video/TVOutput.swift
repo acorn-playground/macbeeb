@@ -85,6 +85,20 @@ public final class TVOutput {
     /// The last complete frame's metadata, when recording it.
     public private(set) var lastMetadata: [UInt32] = []
 
+    /// A rectangle of TV pixels.
+    public struct Area: Sendable, Equatable {
+        public var x, y, width, height: Int
+        public init(x: Int, y: Int, width: Int, height: Int) {
+            self.x = x; self.y = y; self.width = width; self.height = height
+        }
+    }
+
+    /// Where the CRTC displayed in the last complete frame, inside the
+    /// border: nil if it displayed nothing.
+    public private(set) var lastDisplayArea: Area?
+    /// The display area so far in the frame being scanned out.
+    private var displayMin = (x: Int.max, y: Int.max), displayMax = (x: -1, y: -1)
+
     /// blend[i][j]: gamma-corrected 8-bit blend of 1/3 i and 2/3 j (4-bit
     /// inputs), for scaling 12MHz pixels to the 16MHz grid.
     let blend: [UInt8]
@@ -134,7 +148,8 @@ public final class TVOutput {
 
     /// Consumes one unit of video.
     @inline(__always)
-    public func update(_ unit: VideoUnit, metadata meta: UInt32 = 0) {
+    /// `display`: the CRTC's display enable, for `lastDisplayArea`.
+    public func update(_ unit: VideoUnit, metadata meta: UInt32 = 0, display: Bool = false) {
         let unitIndex = totalUnits
         totalUnits += 1
 
@@ -155,6 +170,11 @@ public final class TVOutput {
             if recordsMetadata, let metadata {
                 lastMetadata = Array(UnsafeBufferPointer(start: metadata, count: Self.metadataWidth * Self.metadataHeight))
             }
+            lastDisplayArea = displayMax.x < 0 ? nil
+                : Area(x: displayMin.x, y: displayMin.y,
+                       width: displayMax.x - displayMin.x + 8, height: displayMax.y - displayMin.y + 2)
+            displayMin = (.max, .max)
+            displayMax = (-1, -1)
             lastRetraceStart = unitIndex
             // Odd fields start at y=0, even fields at y=2: no visible
             // interlace.
@@ -183,6 +203,10 @@ public final class TVOutput {
             }
             if x < Self.width && y < Self.height {
                 scanOut(unit)
+                if display {
+                    displayMin = (min(displayMin.x, x), min(displayMin.y, y))
+                    displayMax = (max(displayMax.x, x), max(displayMax.y, y))
+                }
                 if let metadata {
                     metadata[(y >> 1) * Self.metadataWidth + x >> 3] = meta
                 }

@@ -13,6 +13,8 @@ struct SettingsView: View {
                 .tabItem { Label("Keyboard", systemImage: "keyboard") }
             GamepadSettingsView()
                 .tabItem { Label("Gamepad", systemImage: "gamecontroller") }
+            MouseSettingsView()
+                .tabItem { Label("Mouse", systemImage: "computermouse") }
             DebuggingSettingsView()
                 .tabItem { Label("Debugging", systemImage: "ladybug") }
             ClassicsSettingsView()
@@ -136,6 +138,29 @@ struct GeneralSettingsView: View {
                 }
                 .pickerStyle(.radioGroup)
                 Text("The welcome screen leads to everything: a BBC Micro, the Game Library and the Network Studio. With it, closing your last window brings it back, and closing it quits MacBeeb. Opening with the Game Library suits playing games: choose one and its BBC Micro opens, set up to play it. The Network Studio opens the network you used last. Takes effect the next time MacBeeb opens; Window ▸ Welcome to MacBeeb shows the welcome screen any time.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+/// How the Mac's mouse drives the BBC's AMX mouse.
+struct MouseSettingsView: View {
+    @State private var settings = MouseSettings.shared
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Mouse", selection: $settings.mode) {
+                    ForEach(MouseSettings.Mode.allCases) { Text($0.name).tag($0) }
+                }
+                .pickerStyle(.radioGroup)
+                Text(settings.mode == .capture
+                     ? "When a program reads the AMX mouse, click the screen to capture the mouse; ⌃⌘M or switching away releases it. The BBC sees the mouse move just as yours does."
+                     : "The Mac's pointer stays free to leave the window, and when a program reads the AMX mouse, its pointer moves with yours over the screen, where it takes the Mac's place, and clicks go straight to it. The BBC's pointer can't be seen from outside, as the Archimedes' can, so it's put against the screen's edges as you come in and go out, and in between it may stray a little from where yours would be.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

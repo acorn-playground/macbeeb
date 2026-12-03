@@ -428,7 +428,14 @@ for the Master 512's mouse when that's fitted, as BeebEm does): its
 quadrature signals go to CB1/CB2 and port B, so the VIA sees real edges. Once
 software is reading it (its interrupts enabled), clicking the screen hands
 the Mac's mouse over; Machine > Capture or Release Mouse (⌃⌘M) takes it
-back. Agents use the `mouse` tool.
+back. Or, with Machine > Mouse > Follow the Pointer (or Settings > Mouse),
+the Mac's pointer stays free and the BBC's moves with it over the display
+area, with clicks going straight through. The software draws its own
+pointer, so MacBeeb can't see it as MacArch sees RISC OS's: it drives the
+pointer into the nearest corner as the Mac's comes onto the display area,
+and against an edge as it goes past one, and in between sends the
+movement as counts (`BeebHost/PointerFollower.swift`). Agents use the
+`mouse` tool.
 
 Or the Acorn ARM Second Processor, the ARM Evaluation System (`--arm`): an
 8MHz ARM1 with 4MB, supervisor ROM 1.00, wired as BeebEm has it, with an ARM

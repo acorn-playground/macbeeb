@@ -73,6 +73,9 @@ public struct AMXMouse: Codable, Sendable, Equatable {
     /// clock edge.
     static let settleTicks = 100
 
+    /// Whether it has sent all the counts it was given.
+    public var isIdle: Bool { x.pending == 0 && y.pending == 0 && x.phase == 0 && y.phase == 0 }
+
     /// Moves it: right and down are positive.
     mutating func move(dx: Int, dy: Int) {
         x.pending = max(-Self.maxPending, min(Self.maxPending, x.pending + dx))

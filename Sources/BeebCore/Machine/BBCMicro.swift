@@ -1695,7 +1695,7 @@ public final class BBCMicro {
         if crtcLastOutput.vsync { flags |= VideoUnit.vsyncFlag }
         unit.pixels[1] = (unit.pixels[1] & 0x0FFF) | flags << 12
 
-        tv?.update(unit, metadata: videoMetadata)
+        tv?.update(unit, metadata: videoMetadata, display: crtcLastOutput.display)
     }
 
     @inline(__always)

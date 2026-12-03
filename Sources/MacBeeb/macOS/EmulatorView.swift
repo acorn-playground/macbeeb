@@ -34,10 +34,17 @@ final class EmulatorNSView: MTKView {
             moveMouse(event)
             return
         }
+        if following {
+            follow(event)
+        } else if macPointerHidden || follower.isHoming {
+            // (Changed to capturing since.)
+            stopFollowing()
+        }
         onHover(tvPixel(at: convert(event.locationInWindow, from: nil)))
     }
 
     override func mouseExited(with event: NSEvent) {
+        if following { stopFollowing() }
         onHover(nil)
     }
 
@@ -137,8 +144,85 @@ final class EmulatorNSView: MTKView {
     }
 
     @objc private func toggleMouseCapture(_ notification: Notification) {
-        guard (notification.object as AnyObject?) === host else { return }
+        guard (notification.object as AnyObject?) === host, !following else { return }
         setMouseCaptured(!mouseCaptured)
+    }
+
+    // MARK: Following the Mac's pointer
+
+    /// Whether the BBC's pointer follows the Mac's, which stays free: for
+    /// the screen with the keyboard (one of a network's, say).
+    private var following: Bool {
+        MouseSettings.shared.mode == .follow && window?.firstResponder === self
+    }
+    private var follower = PointerFollower()
+    /// The TV pixel the Mac's pointer was last at, while following.
+    private var followedSpot: (x: Double, y: Double)?
+    /// Runs while the follower drives the BBC's pointer into a corner.
+    private var homingTimer: MainTimer?
+    /// Whether the Mac's pointer is hidden over the display area, where the
+    /// BBC software draws its own.
+    private var macPointerHidden = false
+    private static let noPointer = NSCursor(image: NSImage(size: NSSize(width: 1, height: 1)), hotSpot: .zero)
+
+    /// Following: the Mac pointer's movement as the BBC's.
+    private func follow(_ event: NSEvent) {
+        if mouseCaptured { setMouseCaptured(false) }
+        // Mouse-moved events come to the key window wherever the pointer is,
+        // so over another window on top of the picture the pointer is that
+        // window's.
+        guard NSWindow.windowNumber(at: NSEvent.mouseLocation, belowWindowWithWindowNumber: 0) == window?.windowNumber,
+              let spot = tvPoint(at: convert(event.locationInWindow, from: nil)) else {
+            stopFollowing()
+            return
+        }
+        follow(to: spot)
+    }
+
+    private func follow(to spot: (x: Double, y: Double)?) {
+        guard let host else { return }
+        followedSpot = spot
+        let area = host.frame?.displayArea, mouse = host.mouse
+        if let move = follower.update(pointer: spot, area: area, mouse: mouse, buttonsHeld: !mouseButtons.isEmpty,
+                                      now: CACurrentMediaTime()) {
+            host.send(.mouseMove(dx: move.dx, dy: move.dy))
+        }
+        if follower.isHoming, homingTimer == nil {
+            homingTimer = .repeating(every: 1.0 / 60) { [weak self] in
+                guard let self else { return }
+                self.follow(to: self.followedSpot)
+            }
+        } else if !follower.isHoming {
+            homingTimer?.invalidate()
+            homingTimer = nil
+        }
+        // Over the display area, the BBC's pointer takes the Mac's place.
+        let hide = spot.map { mouse.inUse && PointerFollower.contains(area, $0) } ?? false
+        if hide != macPointerHidden {
+            macPointerHidden = hide
+            (hide ? Self.noPointer : NSCursor.arrow).set()
+        } else if hide {
+            Self.noPointer.set()
+        }
+    }
+
+    private func stopFollowing() {
+        follow(to: nil)
+    }
+
+    /// The TV pixel at a point in the view, fractions and all; nil outside
+    /// the picture.
+    private func tvPoint(at point: CGPoint) -> (x: Double, y: Double)? {
+        let width = displayedWidth, height = width / Renderer.aspect
+        let u = (point.x - (bounds.width - width) / 2) / width
+        let v = 1 - (point.y - (bounds.height - height) / 2) / height
+        guard (0..<1).contains(u), (0..<1).contains(v) else { return nil }
+        return (Double(u) * Double(EmulatorHost.Frame.width), Double(v) * Double(EmulatorHost.Frame.height))
+    }
+
+    /// Whether a click goes to the BBC as it is, without capturing the mouse.
+    private var clicksPassThrough: Bool {
+        following && host?.mouse.inUse == true
     }
 
     /// The Mac's movement, in TV pixels, as counts.
@@ -167,7 +251,7 @@ final class EmulatorNSView: MTKView {
     }
 
     override func mouseDown(with event: NSEvent) {
-        if mouseCaptured {
+        if mouseCaptured || clicksPassThrough {
             setButton(.left, down: true)
         } else if host?.mouse.inUse == true {
             // The software's reading the mouse: a click hands it over.
@@ -178,35 +262,35 @@ final class EmulatorNSView: MTKView {
     }
 
     override func mouseUp(with event: NSEvent) {
-        if mouseCaptured { setButton(.left, down: false) } else { super.mouseUp(with: event) }
+        if mouseCaptured || mouseButtons.contains(.left) { setButton(.left, down: false) } else { super.mouseUp(with: event) }
     }
 
     override func rightMouseDown(with event: NSEvent) {
-        if mouseCaptured { setButton(.right, down: true) } else { super.rightMouseDown(with: event) }
+        if mouseCaptured || clicksPassThrough { setButton(.right, down: true) } else { super.rightMouseDown(with: event) }
     }
 
     override func rightMouseUp(with event: NSEvent) {
-        if mouseCaptured { setButton(.right, down: false) } else { super.rightMouseUp(with: event) }
+        if mouseCaptured || mouseButtons.contains(.right) { setButton(.right, down: false) } else { super.rightMouseUp(with: event) }
     }
 
     override func otherMouseDown(with event: NSEvent) {
-        if mouseCaptured { setButton(.middle, down: true) } else { super.otherMouseDown(with: event) }
+        if mouseCaptured || clicksPassThrough { setButton(.middle, down: true) } else { super.otherMouseDown(with: event) }
     }
 
     override func otherMouseUp(with event: NSEvent) {
-        if mouseCaptured { setButton(.middle, down: false) } else { super.otherMouseUp(with: event) }
+        if mouseCaptured || mouseButtons.contains(.middle) { setButton(.middle, down: false) } else { super.otherMouseUp(with: event) }
     }
 
     override func mouseDragged(with event: NSEvent) {
-        if mouseCaptured { moveMouse(event) }
+        if mouseCaptured { moveMouse(event) } else if following { follow(event) }
     }
 
     override func rightMouseDragged(with event: NSEvent) {
-        if mouseCaptured { moveMouse(event) }
+        if mouseCaptured { moveMouse(event) } else if following { follow(event) }
     }
 
     override func otherMouseDragged(with event: NSEvent) {
-        if mouseCaptured { moveMouse(event) }
+        if mouseCaptured { moveMouse(event) } else if following { follow(event) }
     }
 
     /// The TV pixel at a point in the view, allowing for the letterboxing.
@@ -273,6 +357,11 @@ final class EmulatorNSView: MTKView {
 
     @objc private func windowDidResignKey(_ notification: Notification) {
         setMouseCaptured(false)
+        stopFollowing()
+        if !mouseButtons.isEmpty {
+            mouseButtons = []
+            host?.send(.mouseButtons([]))
+        }
         translator.reset()
         host?.send(.releaseAllKeys)
     }

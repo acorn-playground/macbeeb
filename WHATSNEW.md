@@ -9,6 +9,10 @@ release's section for the GitHub release and Sparkle's update window, and
 won't build a release without one.
 -->
 
+## 1.7
+
+- **Follow the pointer:** a second mouse mode (Machine ▸ Mouse, or Settings ▸ Mouse), as in MacArch. Your pointer stays free to leave the window, and when a program reads the AMX mouse, its pointer moves with yours over the screen, taking its place there, and clicks go straight to it. A BBC program draws its own pointer, so MacBeeb can't see where it is: it puts it in the nearest corner as you come onto the screen and then moves it out to yours, and against an edge as you go past one, so in between the two may drift apart a little. Capturing the mouse is still there, and still the default. On Linux too (Preferences ▸ Mouse).
+
 ## 1.6
 
 - **MacBeeb for Linux:** the same BBC Micro, with a GNOME app (GTK 4 and libadwaita), for Intel and Arm. Install the `.deb` on Ubuntu 26.04 or later (`sudo apt install ./macbeeb_1.6_amd64.deb`), or unpack the `.tar.xz` on other distributions and run `./install.sh`. The MCP server, the `beeb` tool, BeebAsm and Baron come with it. Help ▸ Check for Updates looks for new releases.

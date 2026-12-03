@@ -233,9 +233,13 @@ struct MacBeebApp: App {
                                                            set: { machine?.setDiscDriveSounds($0) }))
                     .disabled(machine == nil)
                 DiscKeysButton(machine: machine)
+                Picker("Mouse", selection: Binding(get: { MouseSettings.shared.mode },
+                                                   set: { MouseSettings.shared.mode = $0 })) {
+                    ForEach(MouseSettings.Mode.allCases) { Text($0.name).tag($0) }
+                }
                 Button("Capture or Release Mouse") { machine?.toggleMouseCapture() }
                     .keyboardShortcut("m", modifiers: [.command, .control])
-                    .disabled(machine == nil || machine?.model == .masterCompact)
+                    .disabled(machine == nil || machine?.model == .masterCompact || MouseSettings.shared.mode == .follow)
                 Divider()
                 Button("Rewind 5 Seconds") { machine?.rewind(seconds: 5) }
                     .keyboardShortcut(.leftArrow, modifiers: [.command, .option])

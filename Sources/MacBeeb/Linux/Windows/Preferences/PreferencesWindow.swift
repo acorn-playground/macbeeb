@@ -13,7 +13,7 @@ private typealias RadioRows = PreferencesUI.RadioRows
 @MainActor
 enum PreferencesWindow {
     enum Page: String, CaseIterable {
-        case general, keyboard, gamepad, debugging, games, networking
+        case general, keyboard, gamepad, mouse, debugging, games, networking
     }
 
     /// The dialog, while it's open.
@@ -91,6 +91,7 @@ final class PreferencesDialog {
             (.general, GeneralPreferences().page),
             (.keyboard, keyboard.page),
             (.gamepad, GamepadPreferences().page),
+            (.mouse, MousePreferences().page),
             (.debugging, DebuggingPreferences().page),
             (.games, GamesPreferences().page),
             (.networking, NetworkingPreferences().page),
@@ -166,6 +167,27 @@ final class GeneralPreferences {
         group.add(PreferencesUI.footnote("The welcome screen leads to everything: a BBC Micro, the Game Library and the Network Studio. With it, closing your last window brings it back, and closing it quits MacBeeb. Opening with the Game Library suits playing games: choose one and its BBC Micro opens, set up to play it. The Network Studio opens the network you used last. Takes effect the next time MacBeeb opens; Welcome to MacBeeb, in the main menu, shows the welcome screen any time."))
         page.add(group)
         page.track { choices.set(screens.firstIndex(of: setting.value) ?? 0) }
+    }
+}
+
+// MARK: Mouse
+
+/// How the computer's mouse drives the BBC's AMX mouse.
+@MainActor
+final class MousePreferences {
+    let page = PreferencesPage(title: "Mouse", icon: "input-mouse-symbolic")
+
+    init() {
+        let settings = MouseSettings.shared
+        let modes = MouseSettings.Mode.allCases
+        let choices = RadioRows(modes.map { ($0.name, nil) }, selected: modes.firstIndex(of: settings.mode) ?? 0) {
+            settings.mode = modes[$0]
+        }
+        let group = PreferencesGroup(title: "Mouse")
+        choices.add(to: group)
+        group.add(PreferencesUI.footnote("Capturing: when a program reads the AMX mouse, click the screen to capture the mouse; Alt+M, Alt+Escape or switching away releases it. Following: the pointer stays free to leave the window, and when a program reads the AMX mouse, its pointer moves with yours over the screen, where it takes your pointer's place, and clicks go straight to it. The BBC's pointer can't be seen from outside, so it's put against the screen's edges as you come in and go out, and in between it may stray a little from where yours would be."))
+        page.add(group)
+        page.track { choices.set(modes.firstIndex(of: settings.mode) ?? 0) }
     }
 }
 

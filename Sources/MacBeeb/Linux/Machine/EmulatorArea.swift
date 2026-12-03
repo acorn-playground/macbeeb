@@ -79,7 +79,7 @@ final class EmulatorArea {
         observers.append(center.addObserver(forName: MachineWindowEvent.toggleMouseCapture, object: nil, queue: .main) { [weak self] note in
             let sender = (note.object as AnyObject?).map(ObjectIdentifier.init)
             MainActor.assumeIsolated {
-                guard let self, sender == ObjectIdentifier(self.host) else { return }
+                guard let self, sender == ObjectIdentifier(self.host), !self.following else { return }
                 self.setMouseCaptured(!self.mouseCaptured)
             }
         })
@@ -293,12 +293,19 @@ final class EmulatorArea {
             if self.mouseCaptured {
                 self.moveMouse(x: x, y: y)
             } else {
+                if self.following {
+                    self.follow(to: self.tvPoint(x: x, y: y))
+                } else if self.pointerHidden || self.follower.isHoming {
+                    // (Changed to capturing since.)
+                    self.follow(to: nil)
+                }
                 self.onHover(self.tvPixel(x: x, y: y))
             }
         }
         motion.onLeave { [weak self] in
             guard let self else { return }
             self.lastPointer = nil
+            if self.following { self.follow(to: nil) }
             if !self.mouseCaptured { self.onHover(nil) }
         }
         area.add(motion)
@@ -310,14 +317,18 @@ final class EmulatorArea {
             let button = clicks.currentButton
             if self.mouseCaptured {
                 self.setButton(button, down: true)
-            } else if button == 1, self.host.mouse.inUse {
+            } else if self.following, self.host.mouse.inUse {
+                // Following: clicks go straight to the BBC.
+                self.follow(to: self.tvPoint(x: x, y: y))
+                self.setButton(button, down: true)
+            } else if !self.following, button == 1, self.host.mouse.inUse {
                 // The software's reading the mouse: a click hands it over.
                 self.setMouseCaptured(true)
                 self.lastPointer = (x, y)
             }
         }
         clicks.onReleased { [weak self, weak clicks] _, _, _ in
-            guard let self, let clicks, self.mouseCaptured else { return }
+            guard let self, let clicks, self.mouseCaptured || !self.mouseButtons.isEmpty else { return }
             self.setButton(clicks.currentButton, down: false)
         }
         area.add(clicks)
@@ -332,6 +343,66 @@ final class EmulatorArea {
         }
         if down { mouseButtons.insert(which) } else { mouseButtons.remove(which) }
         host.send(.mouseButtons(mouseButtons))
+    }
+
+    // MARK: Following the pointer
+
+    /// Whether the BBC's pointer follows the computer's, which stays free:
+    /// for the screen with the keyboard.
+    private var following: Bool { MouseSettings.shared.mode == .follow && area.hasFocus }
+    private var follower = PointerFollower()
+    /// The TV pixel the pointer was last at, while following.
+    private var followedSpot: (x: Double, y: Double)?
+    /// Runs while the follower drives the BBC's pointer into a corner.
+    private var homingTimer: MainTimer?
+    /// Whether the pointer is hidden over the display area, where the BBC
+    /// software draws its own.
+    private var pointerHidden = false
+
+    /// Following: the pointer's movement as the BBC's (nil: it's left).
+    private func follow(to spot: (x: Double, y: Double)?) {
+        if mouseCaptured { setMouseCaptured(false) }
+        followedSpot = spot
+        let display = host.frame?.displayArea, mouse = host.mouse
+        if let move = follower.update(pointer: spot, area: display, mouse: mouse, buttonsHeld: !mouseButtons.isEmpty,
+                                      now: ProcessInfo.processInfo.systemUptime) {
+            host.send(.mouseMove(dx: move.dx, dy: move.dy))
+        }
+        if follower.isHoming, homingTimer == nil {
+            homingTimer = .repeating(every: 1.0 / 60) { [weak self] in
+                guard let self else { return }
+                self.follow(to: self.followedSpot)
+            }
+        } else if !follower.isHoming {
+            homingTimer?.invalidate()
+            homingTimer = nil
+        }
+        // Over the display area, the BBC's pointer takes the computer's place.
+        let hide = spot.map { mouse.inUse && PointerFollower.contains(display, $0) } ?? false
+        if hide != pointerHidden {
+            pointerHidden = hide
+            area.cursor(hide ? "none" : nil)
+        }
+    }
+
+    /// Stops following (the window's lost the keyboard), letting go of
+    /// any buttons held.
+    func stopFollowing() {
+        follow(to: nil)
+        if !mouseButtons.isEmpty {
+            mouseButtons = []
+            host.send(.mouseButtons([]))
+        }
+    }
+
+    /// The TV pixel at a point in the area, fractions and all; nil outside
+    /// the picture.
+    private func tvPoint(x: Double, y: Double) -> (x: Double, y: Double)? {
+        let picture = pictureSize
+        let u = (x - (Double(area.width) - picture.width) / 2) / picture.width
+        let v = (y - (Double(area.height) - picture.height) / 2) / picture.height
+        guard (0..<1).contains(u), (0..<1).contains(v) else { return nil }
+        return (u * Double(EmulatorHost.Frame.width), v * Double(EmulatorHost.Frame.height))
     }
 
     /// The pointer's movement, in TV pixels, as counts. (GTK can't hold

@@ -67,6 +67,9 @@ public final class EmulatorHost: MachineContext, @unchecked Sendable {
         /// While inspecting: where each 8x2-pixel cell came from (see
         /// `VideoSource`), `TVOutput.metadataWidth` per row.
         public var metadata: [UInt32]?
+        /// Where the CRTC displayed, inside the border (see
+        /// `TVOutput.lastDisplayArea`).
+        public var displayArea: TVOutput.Area?
         public static let width = TVOutput.width
         public static let height = TVOutput.height
     }
@@ -404,7 +407,8 @@ public final class EmulatorHost: MachineContext, @unchecked Sendable {
         emulatedCycles.store(Int(session.machine.cycles), ordering: .relaxed)
         let lights = session.machine.lights
         latestLights.withLock { $0 = lights }
-        let mouse = Mouse(inUse: session.machine.mouseInUse, tvPixelsPerCount: session.machine.mouseTVPixelsPerCount)
+        let mouse = Mouse(inUse: session.machine.mouseInUse, tvPixelsPerCount: session.machine.mouseTVPixelsPerCount,
+                          idle: session.machine.mouse.isIdle)
         latestMouse.withLock { $0 = mouse }
     }
 
@@ -412,6 +416,8 @@ public final class EmulatorHost: MachineContext, @unchecked Sendable {
     public struct Mouse: Sendable {
         public var inUse = false
         public var tvPixelsPerCount = 2.0
+        /// Whether the mouse has sent the BBC all the counts it was given.
+        public var idle = true
     }
 
     public var mouse: Mouse {
@@ -542,7 +548,8 @@ final class HostSession: MachineSession {
             if tv.frameCount != lastPublishedFrame {
                 lastPublishedFrame = tv.frameCount
                 let frame = EmulatorHost.Frame(pixels: tv.lastFrame, number: tv.frameCount,
-                                               metadata: inspecting ? tv.lastMetadata : nil)
+                                               metadata: inspecting ? tv.lastMetadata : nil,
+                                               displayArea: tv.lastDisplayArea)
                 host.latestFrame.withLock { $0 = frame }
             }
         }
