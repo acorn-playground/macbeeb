@@ -33,9 +33,11 @@ cp -R docs/hardware-expansions "$APP/Contents/Resources/Guides/"
 cp docs/network-studio/README.md "$APP/Contents/Resources/Guides/hardware-expansions/network-studio.md"
 # The icon: Icon Composer's AppIcon.icon (drawn by Tools/icon/draw.py),
 # compiled to Assets.car for macOS 26 and AppIcon.icns.
-xcrun actool Resources/AppIcon.icon --compile "$APP/Contents/Resources" --platform macosx \
+# Absolute paths: actool hands the work to a long-lived helper, which
+# resolves relative paths from wherever it was first started.
+xcrun actool "$PWD/Resources/AppIcon.icon" --compile "$PWD/$APP/Contents/Resources" --platform macosx \
     --minimum-deployment-target 26.0 --app-icon AppIcon \
-    --output-partial-info-plist .build/app/AppIcon-partial.plist > /dev/null
+    --output-partial-info-plist "$PWD/.build/app/AppIcon-partial.plist" > /dev/null
 rm .build/app/AppIcon-partial.plist
 # BeebAsm, for assembling from VS Code and the agent tools (GPLv3, like
 # MacBeeb; its source is the ThirdParty/beebasm submodule).
