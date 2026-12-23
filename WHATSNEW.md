@@ -9,6 +9,10 @@ release's section for the GitHub release and Sparkle's update window, and
 won't build a release without one.
 -->
 
+## 1.7.1
+
+- **Opening files from Finder (Mac):** with MacElk or MacArch installed too, disc and tape images and BASIC programs now offer every app that can open them in Finder's Open With, whichever you installed last. MacBeeb opens `.ssd`, `.dsd`, `.uef` and `.csw` files unless you choose otherwise, and MacArch ADFS discs. To change which, select a file in Finder, choose File ▸ Get Info, pick an app under Open With and click Change All…. Update all the apps you have for this to work fully.
+
 ## 1.7
 
 - **Follow the pointer:** a second mouse mode (Machine ▸ Mouse, or Settings ▸ Mouse), as in MacArch. Your pointer stays free to leave the window, and when a program reads the AMX mouse, its pointer moves with yours over the screen, taking its place there, and clicks go straight to it. A BBC program draws its own pointer, so MacBeeb can't see where it is: it puts it in the nearest corner as you come onto the screen and then moves it out to yours, and against an edge as you go past one, so in between the two may drift apart a little. Capturing the mouse is still there, and still the default. On Linux too (Preferences ▸ Mouse).

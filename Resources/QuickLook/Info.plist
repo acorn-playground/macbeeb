@@ -28,13 +28,21 @@
 		<dict>
 			<key>QLIsDataBasedPreview</key>
 			<true/>
-			<!-- MacBeeb's own types, and BeebEm's, which takes all of these
-			     extensions where it's installed. -->
+			<!-- The types MacBeeb, MacElk and MacArch share, those of
+			     their earlier versions, and BeebEm's, which takes all of
+			     these extensions where it's installed. -->
 			<key>QLSupportedContentTypes</key>
 			<array>
+				<string>com.accidentalfish.acorn.ssd</string>
+				<string>com.accidentalfish.acorn.dsd</string>
 				<string>com.accidentalfish.macbeeb.ssd</string>
 				<string>com.accidentalfish.macbeeb.dsd</string>
+				<string>com.accidentalfish.macelk.ssd</string>
+				<string>com.accidentalfish.macelk.dsd</string>
+				<string>com.accidentalfish.acorn.adfs</string>
+				<string>com.accidentalfish.macarch.adf</string>
 				<string>com.accidentalfish.macbeeb.adfs</string>
+				<string>com.accidentalfish.macelk.adfs</string>
 				<string>com.commandercoder.BeebEm.ssd</string>
 			</array>
 			<key>QLSupportsSearchableItems</key>

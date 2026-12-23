@@ -42,9 +42,39 @@
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
 			<array>
+				<string>com.accidentalfish.acorn.ssd</string>
+				<string>com.accidentalfish.acorn.dsd</string>
 				<string>com.accidentalfish.macbeeb.ssd</string>
 				<string>com.accidentalfish.macbeeb.dsd</string>
+				<string>com.accidentalfish.macelk.ssd</string>
+				<string>com.accidentalfish.macelk.dsd</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Acorn ADFS Disc Image</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Default</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.accidentalfish.acorn.adfs</string>
+				<string>com.accidentalfish.macarch.adf</string>
 				<string>com.accidentalfish.macbeeb.adfs</string>
+				<string>com.accidentalfish.macelk.adfs</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>ADF Disc Image</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.retro.adf</string>
 			</array>
 		</dict>
 		<dict>
@@ -56,8 +86,12 @@
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
 			<array>
+				<string>com.accidentalfish.acorn.uef</string>
+				<string>com.accidentalfish.acorn.csw</string>
 				<string>com.accidentalfish.macbeeb.uef</string>
 				<string>com.accidentalfish.macbeeb.csw</string>
+				<string>com.accidentalfish.macelk.uef</string>
+				<string>com.accidentalfish.macelk.csw</string>
 			</array>
 		</dict>
 		<dict>
@@ -81,6 +115,8 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
+				<string>com.accidentalfish.acorn.bas</string>
+				<string>com.accidentalfish.macarch.bas</string>
 				<string>com.accidentalfish.macbeeb.bas</string>
 			</array>
 		</dict>
@@ -155,6 +191,10 @@
 			</dict>
 		</dict>
 	</array>
+	<!-- The com.accidentalfish.acorn.* types are declared the same in MacBeeb,
+	     MacElk and MacArch, so that macOS offers each app that opens a file,
+	     whichever was installed last: change them in all three. The apps' own
+	     types are earlier versions', which may still be installed. -->
 	<key>UTImportedTypeDeclarations</key>
 	<array>
 		<dict>
@@ -165,7 +205,7 @@
 			<key>UTTypeDescription</key>
 			<string>BBC BASIC program</string>
 			<key>UTTypeIdentifier</key>
-			<string>com.accidentalfish.macbeeb.bas</string>
+			<string>com.accidentalfish.acorn.bas</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
@@ -181,9 +221,9 @@
 				<string>public.disk-image</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>BBC Micro single-sided disc image</string>
+			<string>Acorn DFS disc image (single-sided)</string>
 			<key>UTTypeIdentifier</key>
-			<string>com.accidentalfish.macbeeb.ssd</string>
+			<string>com.accidentalfish.acorn.ssd</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
@@ -199,9 +239,9 @@
 				<string>public.disk-image</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>BBC Micro double-sided disc image</string>
+			<string>Acorn DFS disc image (double-sided)</string>
 			<key>UTTypeIdentifier</key>
-			<string>com.accidentalfish.macbeeb.dsd</string>
+			<string>com.accidentalfish.acorn.dsd</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
@@ -216,9 +256,9 @@
 				<string>public.data</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>BBC Micro tape image (UEF)</string>
+			<string>Acorn tape image (UEF)</string>
 			<key>UTTypeIdentifier</key>
-			<string>com.accidentalfish.macbeeb.uef</string>
+			<string>com.accidentalfish.acorn.uef</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
@@ -233,9 +273,9 @@
 				<string>public.data</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>BBC Micro tape recording (CSW)</string>
+			<string>Tape recording (CSW)</string>
 			<key>UTTypeIdentifier</key>
-			<string>com.accidentalfish.macbeeb.csw</string>
+			<string>com.accidentalfish.acorn.csw</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
@@ -251,9 +291,9 @@
 				<string>public.disk-image</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>BBC Micro ADFS disc image</string>
+			<string>Acorn ADFS disc image</string>
 			<key>UTTypeIdentifier</key>
-			<string>com.accidentalfish.macbeeb.adfs</string>
+			<string>com.accidentalfish.acorn.adfs</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
